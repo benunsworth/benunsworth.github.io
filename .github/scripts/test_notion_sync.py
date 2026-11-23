@@ -78,6 +78,40 @@ class TestBlockParser(unittest.TestCase):
     def setUp(self):
         self.parser = notion_sync.BlockParser(post_year="2026", post_slug="test-post", post_title="Test Post")
 
+    def test_paragraphs_spacing(self):
+        blocks = [
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "First paragraph of text."}]}},
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Second paragraph of text."}]}},
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Third paragraph of text."}]}},
+        ]
+        md = self.parser.parse_blocks(blocks)
+        self.assertEqual(
+            md,
+            "First paragraph of text.\n\nSecond paragraph of text.\n\nThird paragraph of text.\n",
+        )
+
+    def test_paragraph_and_list_spacing(self):
+        blocks = [
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Intro paragraph."}]}},
+            {"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [{"plain_text": "Bullet 1"}]}},
+            {"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [{"plain_text": "Bullet 2"}]}},
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Conclusion paragraph."}]}},
+        ]
+        md = self.parser.parse_blocks(blocks)
+        self.assertEqual(
+            md,
+            "Intro paragraph.\n\n- Bullet 1\n- Bullet 2\n\nConclusion paragraph.\n",
+        )
+
+    def test_empty_paragraphs_collapse(self):
+        blocks = [
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Paragraph one."}]}},
+            {"type": "paragraph", "paragraph": {"rich_text": []}},  # Empty block
+            {"type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "Paragraph two."}]}},
+        ]
+        md = self.parser.parse_blocks(blocks)
+        self.assertEqual(md, "Paragraph one.\n\nParagraph two.\n")
+
     def test_headings_hierarchy(self):
         # H1 -> ##, H2 -> ###, H3 -> ####
         blocks = [

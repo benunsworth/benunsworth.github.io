@@ -313,7 +313,9 @@ class BlockParser:
 
             if btype == "paragraph":
                 text = render_rich_text(bdata.get("rich_text", []))
-                output.append(f"{indent}{text}\n" if text else "\n")
+                output.append(f"\n{indent}{text}\n\n" if text else "\n")
+                if block.get("children"):
+                    output.append(self.parse_blocks(block["children"], indent_level + 1))
 
             elif btype == "heading_1":
                 # Notion H1 maps to Markdown ## to preserve Jekyll H1 title layout
